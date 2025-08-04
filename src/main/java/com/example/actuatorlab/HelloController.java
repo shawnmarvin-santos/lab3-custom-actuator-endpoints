@@ -1,36 +1,43 @@
 package com.example.actuatorlab;
 
-import com.example.actuatorlab.health.BusinessLogicHealthIndicator;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.example.actuatorlab.endpoints.BusinessMetricsEndpoint;
+import com.example.actuatorlab.endpoints.ApplicationManagementEndpoint;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 public class HelloController {
-    
-    // TODO 15: Inject the BusinessLogicHealthIndicator
-    // TODO 16: Uncomment the following code:
 
-    private final BusinessLogicHealthIndicator businessLogicHealthIndicator;
-    
-    public HelloController(BusinessLogicHealthIndicator businessLogicHealthIndicator) {
-        this.businessLogicHealthIndicator = businessLogicHealthIndicator;
+    private final BusinessMetricsEndpoint businessMetricsEndpoint;
+    private final ApplicationManagementEndpoint appManagementEndpoint;
+
+    public HelloController(BusinessMetricsEndpoint businessMetricsEndpoint,
+                           ApplicationManagementEndpoint appManagementEndpoint) {
+        this.businessMetricsEndpoint = businessMetricsEndpoint;
+        this.appManagementEndpoint = appManagementEndpoint;
     }
 
     @GetMapping("/hello")
     public String hello() {
-        // TODO 17: Increment request count in the health indicator
-        // TODO 18: Uncomment the following code:
-        businessLogicHealthIndicator.incrementRequestCount();
-        return "Hello, Spring Boot Actuator with Custom Health Indicators!";
+        // Simulate business activity
+        businessMetricsEndpoint.incrementOrders();
+        businessMetricsEndpoint.addRevenue(100);
+
+        return "Hello, Spring Boot Actuator with Custom Endpoints!";
     }
 
-    @GetMapping("/error-simulation")
-    public String simulateError() {
-        // TODO 19: Increment both request count and error count
-        // TODO 20: Uncomment the following code:
+    @PostMapping("/order")
+    public String createOrder(@RequestBody Map<String, Object> order) {
+        Long amount = Long.valueOf(order.get("amount").toString());
+        businessMetricsEndpoint.incrementOrders();
+        businessMetricsEndpoint.addRevenue(amount);
 
-        businessLogicHealthIndicator.incrementRequestCount();
-        businessLogicHealthIndicator.incrementErrorCount();
-        return "Error simulated - check health endpoint";
+        return "Order created with amount: " + amount;
     }
-} 
+
+    @GetMapping("/status")
+    public Map<String, Object> getApplicationStatus() {
+        return appManagementEndpoint.getStatus();
+    }
+}
